@@ -1,0 +1,460 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);color:var(--color-text-primary)}
+.app{padding:1rem 0}
+.nav{display:flex;gap:4px;margin-bottom:1.5rem;border-bottom:0.5px solid var(--color-border-tertiary);padding-bottom:0}
+.tab{font-size:13px;padding:8px 16px;cursor:pointer;background:none;border:none;color:var(--color-text-secondary);font-family:var(--font-sans);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .12s}
+.tab.on{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary);font-weight:500}
+.tab:hover:not(.on){color:var(--color-text-primary)}
+.pane{display:none}.pane.on{display:block}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.25rem}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 14px}
+.stat-n{font-size:20px;font-weight:500;line-height:1}
+.stat-l{font-size:11px;color:var(--color-text-secondary);margin-top:3px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem;align-items:center}
+.pill{font-size:11px;padding:5px 12px;border-radius:99px;border:0.5px solid var(--color-border-secondary);cursor:pointer;background:transparent;color:var(--color-text-secondary);font-family:var(--font-sans);transition:all .12s}
+.pill:hover{background:var(--color-background-secondary)}
+.pill.on{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+.section{margin-bottom:1.75rem}
+.sec-hd{font-size:11px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.bottles{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:10px}
+.btl{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;border-radius:var(--border-radius-md);padding:6px 4px;border:1.5px solid transparent;transition:border-color .12s}
+.btl:hover{background:var(--color-background-secondary)}
+.btl.sel{border-color:var(--color-text-primary)}
+.btl-lbl{font-size:10px;color:var(--color-text-secondary);text-align:center;line-height:1.3;max-width:60px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.btl-lbl.low{color:#A32D2D}
+.badge{font-size:10px;padding:2px 6px;border-radius:99px;font-weight:500;display:inline-block}
+.b-low{background:#FCEBEB;color:#791F1F}
+.b-na{background:#E6F1FB;color:#0C447C}
+.b-home{background:#EAF3DE;color:#27500A}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:12px}
+.mood-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:1rem}
+.mood-btn{padding:10px 12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);cursor:pointer;background:var(--color-background-primary);font-size:12px;font-family:var(--font-sans);color:var(--color-text-secondary);text-align:left;transition:all .12s}
+.mood-btn:hover{background:var(--color-background-secondary)}
+.mood-btn.on{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+.mood-icon{font-size:16px;display:block;margin-bottom:4px}
+.ai-out{min-height:80px;font-size:14px;line-height:1.7;color:var(--color-text-primary)}
+.ai-out.loading{color:var(--color-text-tertiary);font-style:italic}
+.recipe-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem 1.25rem;margin-bottom:10px}
+.recipe-name{font-size:15px;font-weight:500;margin-bottom:4px}
+.recipe-desc{font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:8px}
+.recipe-ingredients{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.ri{font-size:11px;padding:3px 9px;border-radius:99px;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);color:var(--color-text-secondary)}
+.recipe-method{font-size:12px;color:var(--color-text-tertiary)}
+.roulette-wrap{text-align:center;padding:1.5rem 0}
+.spin-btn{font-size:15px;padding:14px 36px;border-radius:99px;border:0.5px solid var(--color-border-secondary);cursor:pointer;background:var(--color-text-primary);color:var(--color-background-primary);font-family:var(--font-sans);font-weight:500;transition:opacity .12s;margin-bottom:1.5rem}
+.spin-btn:hover{opacity:.85}
+.spin-btn:disabled{opacity:.4;cursor:not-allowed}
+.roulette-result{max-width:480px;margin:0 auto;text-align:left}
+.wheel-anim{font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem;min-height:24px;font-style:italic}
+.no-res{font-size:13px;color:var(--color-text-tertiary);padding:1.5rem 0;text-align:center}
+textarea{width:100%;font-size:13px;padding:10px 12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans);resize:vertical;min-height:72px}
+textarea:focus{outline:none;border-color:var(--color-border-primary)}
+.action-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.btn-primary{font-size:13px;padding:8px 18px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);cursor:pointer;background:var(--color-text-primary);color:var(--color-background-primary);font-family:var(--font-sans);font-weight:500;transition:opacity .12s}
+.btn-primary:hover{opacity:.8}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed}
+.btn-sec{font-size:13px;padding:8px 18px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);cursor:pointer;background:transparent;color:var(--color-text-primary);font-family:var(--font-sans);transition:all .12s}
+.btn-sec:hover{background:var(--color-background-secondary)}
+.sel-summary{font-size:12px;color:var(--color-text-secondary);margin-bottom:8px}
+.divider{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:1rem 0}
+</style>
+
+<div class="app">
+<h2 class="sr-only">Bar inventory and cocktail creator app</h2>
+
+<div class="nav">
+  <button class="tab on" onclick="showTab('inventory')">inventory</button>
+  <button class="tab" onclick="showTab('tonight')">tonight's mood</button>
+  <button class="tab" onclick="showTab('creator')">cocktail creator</button>
+  <button class="tab" onclick="showTab('roulette')">roulette</button>
+</div>
+
+<div id="pane-inventory" class="pane on">
+  <div class="stats" id="stats"></div>
+  <div class="row">
+    <input type="text" id="inv-search" placeholder="Search…" style="flex:1;min-width:140px;font-size:13px">
+    <button class="pill" id="lowBtn" onclick="toggleLow()">low stock only</button>
+  </div>
+  <div class="row" id="inv-filters" style="margin-bottom:1.25rem"></div>
+  <div id="inv-catalog"></div>
+</div>
+
+<div id="pane-tonight" class="pane">
+  <div class="card">
+    <div class="sec-hd" style="margin-bottom:12px">what are you feeling tonight?</div>
+    <div class="mood-grid" id="mood-grid"></div>
+    <hr class="divider">
+    <div class="sec-hd" style="margin-bottom:8px">or describe your vibe</div>
+    <textarea id="mood-text" placeholder="e.g. something smoky and stirred, low ABV but complex, tropical and refreshing…"></textarea>
+    <div class="action-row">
+      <button class="btn-primary" onclick="getMoodCocktails()">get cocktail ideas ↗</button>
+      <button class="btn-sec" onclick="clearMood()">clear</button>
+    </div>
+  </div>
+  <div id="mood-output"></div>
+</div>
+
+<div id="pane-creator" class="pane">
+  <div class="card">
+    <div class="sec-hd" style="margin-bottom:8px">pick bottles to build with</div>
+    <div class="sel-summary" id="creator-sel-summary">nothing selected yet — pick bottles below or let AI choose</div>
+    <div id="creator-bottles"></div>
+    <hr class="divider">
+    <div class="sec-hd" style="margin-bottom:8px">any notes or constraints?</div>
+    <textarea id="creator-notes" placeholder="e.g. something stirred and spirit-forward, no citrus, a twist on a negroni…"></textarea>
+    <div class="action-row">
+      <button class="btn-primary" onclick="buildCocktail()">create cocktail ↗</button>
+      <button class="btn-sec" onclick="clearCreator()">clear</button>
+    </div>
+  </div>
+  <div id="creator-output"></div>
+</div>
+
+<div id="pane-roulette" class="pane">
+  <div class="card">
+    <div class="sec-hd" style="margin-bottom:6px">spin the wheel</div>
+    <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1.25rem">AI picks random bottles from your bar and invents a cocktail on the spot. No rules.</p>
+    <div class="roulette-wrap">
+      <button class="spin-btn" id="spin-btn" onclick="spinRoulette()">spin the bar</button>
+      <div class="wheel-anim" id="wheel-anim"></div>
+      <div class="roulette-result" id="roulette-result"></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const INV=[
+  {n:"Barrel Vantage Bourbon",s:"mizunara/French/toasted oak",c:"Whiskey",l:1.0,tag:""},
+  {n:"Redbreast 12yr",s:"Irish single pot still",c:"Whiskey",l:0.9,tag:""},
+  {n:"Teeling Red Wine Cask",s:"Irish single malt cask strength",c:"Whiskey",l:0.75,tag:""},
+  {n:"Watershed Bourbon 4yr",s:"apple brandy barrel finish",c:"Whiskey",l:0.75,tag:""},
+  {n:"Yellow Spot 12yr",s:"Irish whiskey",c:"Whiskey",l:0.33,tag:""},
+  {n:"Kyoto Whiskey",s:"Japanese · 250ml",c:"Whiskey",l:0.5,tag:""},
+  {n:"Drumshanbo Gin",s:"Sardinian citrus",c:"Gin",l:0.33,tag:""},
+  {n:"Bluff NZ Gin",s:"New Zealand",c:"Gin",l:0.5,tag:""},
+  {n:"Island Gin NZ",s:"Manuka honey small batch",c:"Gin",l:0.5,tag:""},
+  {n:"Loveday Falmouth Dry",s:"English dry gin",c:"Gin",l:0.33,tag:""},
+  {n:"Lady Trieu Mekong",s:"Vietnam dry gin",c:"Gin",l:0.67,tag:""},
+  {n:"Four Pillars Olive Leaf",s:"Australian",c:"Gin",l:0.25,tag:""},
+  {n:"Kanomori Kuromoji",s:"Japanese infused gin",c:"Gin",l:0.25,tag:""},
+  {n:"Free Spirits Gin",s:"non-alcoholic",c:"Gin",l:0.5,tag:"na"},
+  {n:"Ron Centenario 12yr",s:"Costa Rican rum",c:"Rum",l:0.5,tag:""},
+  {n:"Brugal Extra Viejo",s:"Dominican rum",c:"Rum",l:0.5,tag:""},
+  {n:"Ron Centenario 20yr",s:"Costa Rican rum",c:"Rum",l:0.5,tag:""},
+  {n:"Mamajuana",s:"Dominican",c:"Rum",l:0.5,tag:""},
+  {n:"Ketel One",s:"Dutch vodka",c:"Vodka",l:1.0,tag:""},
+  {n:"Sesame Vodka",s:"infused",c:"Vodka",l:0.25,tag:""},
+  {n:"Ferrand 1840 Cognac",s:"OG formula",c:"Cognac",l:0.5,tag:""},
+  {n:"Villon",s:"French liqueur",c:"Liqueur",l:0.5,tag:""},
+  {n:"La Boite Amaro",s:"American amaro",c:"Liqueur",l:1.0,tag:""},
+  {n:"Yellow Chartreuse",s:"750ml",c:"Liqueur",l:0.75,tag:""},
+  {n:"Yellow Chartreuse Cuvée MO",s:"Cuvée des Meilleurs Ouvriers",c:"Liqueur",l:1.0,tag:""},
+  {n:"Green Chartreuse",s:"750ml",c:"Liqueur",l:0.75,tag:""},
+  {n:"Green Chartreuse 1605",s:"750ml",c:"Liqueur",l:1.0,tag:""},
+  {n:"Suntory Plum",s:"amber malt whiskey blend",c:"Liqueur",l:0.75,tag:""},
+  {n:"Mr. Black Coffee",s:"coffee liqueur",c:"Liqueur",l:0.67,tag:""},
+  {n:"Baileys",s:"Irish cream",c:"Liqueur",l:0.5,tag:""},
+  {n:"Luxardo Maraschino",s:"cherry liqueur",c:"Liqueur",l:0.67,tag:""},
+  {n:"Licor de Eucalyptol",s:"500ml",c:"Liqueur",l:0.67,tag:""},
+  {n:"Mathilde Cassis",s:"blackcurrant",c:"Liqueur",l:0.5,tag:""},
+  {n:"Italicus",s:"Rosolio di Bergamotto",c:"Liqueur",l:0.5,tag:""},
+  {n:"Domaine de Canton",s:"French ginger",c:"Liqueur",l:0.5,tag:""},
+  {n:"Mandarin Napoleon",s:"mandarin liqueur",c:"Liqueur",l:0.25,tag:""},
+  {n:"Kanade Yuzu",s:"Japanese yuzu",c:"Liqueur",l:0.67,tag:""},
+  {n:"Amarguinha",s:"Portuguese almond",c:"Liqueur",l:0.5,tag:""},
+  {n:"St. Elder",s:"elderflower",c:"Liqueur",l:0.5,tag:""},
+  {n:"Nixta Corn",s:"Mexican corn liqueur",c:"Liqueur",l:0.05,tag:"low"},
+  {n:"Triple Sec",s:"orange liqueur",c:"Liqueur",l:0.05,tag:"low"},
+  {n:"Campari",s:"Italian bitter",c:"Liqueur",l:1.0,tag:""},
+  {n:"Chareau",s:"aloe vera liqueur",c:"Liqueur",l:0.33,tag:""},
+  {n:"Parish Pennyroyal",s:"Portuguese",c:"Liqueur",l:0.75,tag:""},
+  {n:"Wiener Dirndl",s:"Austrian aperitivo · 100ml",c:"Liqueur",l:1.0,tag:""},
+  {n:"Ginja Milbar",s:"Portuguese sour cherry · 1L",c:"Liqueur",l:0.5,tag:""},
+  {n:"Choya Umeshu",s:"Japanese plum wine",c:"Liqueur",l:0.33,tag:""},
+  {n:"Dona Luisa Fino",s:"Fino sherry",c:"Sherry",l:0.5,tag:""},
+  {n:"Aurora Manzanilla",s:"Manzanilla sherry · 500ml",c:"Sherry",l:0.25,tag:""},
+  {n:"Pedro Ximénez",s:"PX sherry · 375ml",c:"Sherry",l:0.75,tag:""},
+  {n:"Red Spanish Vermouth",s:"750ml",c:"Vermouth",l:0.33,tag:""},
+  {n:"Dry Italian Vermouth",s:"750ml",c:"Vermouth",l:0.33,tag:""},
+  {n:"Cap Corsa Mattei",s:"Corsican vermouth",c:"Vermouth",l:0.75,tag:""},
+  {n:"Grassotti Dry",s:"Italian · 500ml",c:"Vermouth",l:0.33,tag:""},
+  {n:"Sales Aperitif",s:"750ml",c:"Vermouth",l:0.5,tag:""},
+  {n:"Dromme Calm",s:"non-alcoholic",c:"Vermouth",l:0.5,tag:"na"},
+  {n:"Soju A",s:"to identify",c:"Asian Spirits",l:0.67,tag:""},
+  {n:"Soju B",s:"to identify",c:"Asian Spirits",l:1.0,tag:""},
+  {n:"Orange Bitters",s:"",c:"Bitters",l:null,tag:""},
+  {n:"Toasted Almond Bitters",s:"",c:"Bitters",l:null,tag:""},
+  {n:"Celery Bitters",s:"",c:"Bitters",l:null,tag:""},
+  {n:"Aromatic Bitters",s:"",c:"Bitters",l:null,tag:""},
+  {n:"Old Fashioned Bitters",s:"",c:"Bitters",l:null,tag:""},
+  {n:"Rosemary Peppercorn Bitters",s:"",c:"Bitters",l:null,tag:""},
+  {n:"Vanilla Syrup",s:"",c:"Mixers",l:null,tag:""},
+  {n:"Yuzu Concentrate",s:"",c:"Mixers",l:null,tag:""},
+  {n:"Green Olives",s:"",c:"Mixers",l:null,tag:""},
+  {n:"Pickle Juice",s:"",c:"Mixers",l:null,tag:""},
+  {n:"Fresh Citrus",s:"",c:"Mixers",l:null,tag:""},
+  {n:"Limoncello",s:"foraged CA lemons",c:"Homemade",l:1.0,tag:"home"},
+  {n:"Tangerinecello",s:"homemade",c:"Homemade",l:1.0,tag:"home"},
+  {n:"Limecello",s:"homemade",c:"Homemade",l:1.0,tag:"home"},
+  {n:"Plum Wine",s:"homemade",c:"Homemade",l:1.0,tag:"home"},
+];
+
+const CAT_COLOR={Whiskey:"#BA7517",Gin:"#0F6E56",Rum:"#993C1D",Vodka:"#534AB7",Cognac:"#7F77DD",Liqueur:"#D4537E",Sherry:"#D85A30",Vermouth:"#1D9E75","Asian Spirits":"#378ADD",Bitters:"#888780",Mixers:"#888780",Homemade:"#639922"};
+const CAT_BG={Whiskey:"#FAEEDA",Gin:"#E1F5EE",Rum:"#FAECE7",Vodka:"#EEEDFE",Cognac:"#EEEDFE",Liqueur:"#FBEAF0",Sherry:"#FAECE7",Vermouth:"#E1F5EE","Asian Spirits":"#E6F1FB",Bitters:"#F1EFE8",Mixers:"#F1EFE8",Homemade:"#EAF3DE"};
+const EMPTY="#D3D1C7";
+
+const MOODS=[
+  {id:"stirred",icon:"◆",label:"stirred & spirit-forward"},
+  {id:"citrus",icon:"○",label:"bright & citrusy"},
+  {id:"tropical",icon:"▲",label:"tropical & fun"},
+  {id:"smoky",icon:"◈",label:"smoky & complex"},
+  {id:"lowabv",icon:"◇",label:"low ABV / sessionable"},
+  {id:"bitter",icon:"▽",label:"bitter & aperitivo"},
+  {id:"creamy",icon:"●",label:"creamy & indulgent"},
+  {id:"herbal",icon:"◉",label:"herbal & botanical"},
+  {id:"bubbly",icon:"◌",label:"long & bubbly"},
+  {id:"nightcap",icon:"■",label:"nightcap / digestif"},
+];
+
+let activeMoods=new Set();
+let creatorSel=new Set();
+let invFilter="All";
+let invQuery="";
+let lowOnly=false;
+
+const cats=["All",...Array.from(new Set(INV.map(b=>b.c)))];
+
+function btlSVG(item,size=44){
+  const col=CAT_COLOR[item.c]||"#888780";
+  const bg=CAT_BG[item.c]||"#F1EFE8";
+  const l=item.l;
+  const W=size,H=Math.round(size*1.8);
+  const nW=Math.round(W*0.32),nH=Math.round(H*0.16),bH=Math.round(H*0.65),bY=Math.round(H*0.22);
+  const bW=Math.round(W*0.73);
+  const maxF=bH-2;
+  const fillH=l!=null?Math.round(maxF*l):0;
+  const fillY=bY+maxF-fillH;
+  const isLow=l!=null&&l<=0.1;
+  const fc=isLow?"#E24B4A":col;
+  const uid=item.n.replace(/\W/g,'')+'_'+size;
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+    <rect x="${(W-6)/2}" y="2" width="6" height="5" rx="2" fill="${EMPTY}"/>
+    <rect x="${(W-nW)/2}" y="7" width="${nW}" height="${nH}" rx="3" fill="${EMPTY}"/>
+    <rect x="${(W-bW)/2}" y="${bY}" width="${bW}" height="${bH}" rx="5" fill="${EMPTY}"/>
+    ${l!=null&&fillH>0?`<clipPath id="c${uid}"><rect x="${(W-bW)/2}" y="${bY}" width="${bW}" height="${bH}" rx="5"/></clipPath><rect x="${(W-bW)/2}" y="${fillY}" width="${bW}" height="${fillH}" fill="${fc}" clip-path="url(#c${uid})"/>`:l==null?`<rect x="${(W-bW)/2}" y="${bY}" width="${bW}" height="${bH}" rx="5" fill="${bg}"/>`:``}
+  </svg>`;
+}
+
+function showTab(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
+  event.target.classList.add('on');
+  document.getElementById('pane-'+id).classList.add('on');
+  if(id==='creator')renderCreatorBottles();
+}
+
+function renderStats(){
+  const low=INV.filter(b=>b.l!=null&&b.l<=0.1).length;
+  const full=INV.filter(b=>b.l!=null&&b.l>=0.9).length;
+  document.getElementById('stats').innerHTML=[
+    {n:INV.length,l:"total bottles"},{n:full,l:"full / near full"},{n:low,l:"nearly empty"},{n:new Set(INV.map(b=>b.c)).size,l:"categories"}
+  ].map(s=>`<div class="stat"><div class="stat-n">${s.n}</div><div class="stat-l">${s.l}</div></div>`).join('');
+}
+
+function renderInvFilters(){
+  document.getElementById('inv-filters').innerHTML=cats.map(c=>`<button class="pill${c===invFilter?' on':''}" onclick="setInvFilter('${c.replace(/'/g,"\\'")}')">${c}</button>`).join('');
+}
+
+window.setInvFilter=c=>{invFilter=c;renderInvFilters();renderInv();};
+window.toggleLow=()=>{lowOnly=!lowOnly;document.getElementById('lowBtn').className='pill'+(lowOnly?' on':'');renderInv();};
+
+function renderInv(){
+  const filtered=INV.filter(b=>{
+    const mc=invFilter==="All"||b.c===invFilter;
+    const q=invQuery.toLowerCase();
+    const mq=!q||b.n.toLowerCase().includes(q)||b.s.toLowerCase().includes(q);
+    const ml=!lowOnly||(b.l!=null&&b.l<=0.33);
+    return mc&&mq&&ml;
+  });
+  const byCat={};
+  filtered.forEach(b=>{(byCat[b.c]=byCat[b.c]||[]).push(b);});
+  const el=document.getElementById('inv-catalog');
+  if(!Object.keys(byCat).length){el.innerHTML=`<div class="no-res">No bottles match</div>`;return;}
+  el.innerHTML=Object.entries(byCat).map(([cat,items])=>`
+    <div class="section">
+      <div class="sec-hd">${cat} <span style="font-weight:400;opacity:.5">${items.length}</span></div>
+      <div class="bottles">${items.map(b=>{
+        const isLow=b.l!=null&&b.l<=0.1;
+        const pct=b.l!=null?Math.round(b.l*100):null;
+        return `<div class="btl" title="${b.n}${b.s?'\n'+b.s:''}${pct!=null?'\n'+pct+'%':''}">
+          ${btlSVG(b,44)}
+          <div class="btl-lbl${isLow?' low':''}">${b.n}</div>
+          ${isLow?`<span class="badge b-low">low</span>`:''}
+          ${b.tag==='na'?`<span class="badge b-na">N/A</span>`:''}
+          ${b.tag==='home'?`<span class="badge b-home">homemade</span>`:''}
+        </div>`;
+      }).join('')}</div>
+    </div>`).join('');
+}
+
+document.getElementById('inv-search').addEventListener('input',e=>{invQuery=e.target.value;renderInv();});
+
+function renderMoodGrid(){
+  document.getElementById('mood-grid').innerHTML=MOODS.map(m=>`
+    <button class="mood-btn${activeMoods.has(m.id)?' on':''}" onclick="toggleMood('${m.id}')">
+      <span class="mood-icon">${m.icon}</span>${m.label}
+    </button>`).join('');
+}
+
+window.toggleMood=id=>{activeMoods.has(id)?activeMoods.delete(id):activeMoods.add(id);renderMoodGrid();};
+
+window.clearMood=()=>{activeMoods.clear();renderMoodGrid();document.getElementById('mood-text').value='';document.getElementById('mood-output').innerHTML='';};
+
+window.getMoodCocktails=async()=>{
+  const moods=[...activeMoods].map(id=>MOODS.find(m=>m.id===id)?.label).filter(Boolean);
+  const txt=document.getElementById('mood-text').value.trim();
+  if(!moods.length&&!txt){document.getElementById('mood-output').innerHTML=`<div class="no-res">Pick a mood or describe your vibe above</div>`;return;}
+  const out=document.getElementById('mood-output');
+  out.innerHTML=`<div class="card"><div class="ai-out loading">thinking up cocktails for you…</div></div>`;
+  const allBottles=INV.filter(b=>b.l==null||b.l>0.1).map(b=>b.n+(b.s?` (${b.s})`:''));
+  const prompt=`You are an expert mixologist. The user has this home bar: ${allBottles.join(', ')}.
+They also have: fresh citrus, pickle juice, green olives, vanilla syrup, yuzu concentrate, and standard cocktail bar tools.
+Moods/preferences: ${moods.length?moods.join(', '):''}. ${txt?'Additional notes: '+txt:''}
+Suggest 3 distinct original cocktails using only what they have. For each give: name, a one-line description, ingredients with measurements, and method (stirred/shaken/built). Be creative and specific to the unique bottles they own. Format as JSON array: [{name,description,ingredients:[{amount,item}],method,glassware}]`;
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:prompt}]})});
+    const data=await res.json();
+    const raw=data.content.map(c=>c.text||'').join('');
+    const clean=raw.replace(/```json|```/g,'').trim();
+    const recipes=JSON.parse(clean);
+    out.innerHTML=recipes.map(r=>recipeCard(r)).join('');
+  }catch(e){out.innerHTML=`<div class="card"><div class="ai-out">Something went wrong. Try again.</div></div>`;}
+};
+
+function recipeCard(r){
+  return `<div class="card">
+    <div class="recipe-name">${r.name}</div>
+    <div class="recipe-desc">${r.description}</div>
+    <div class="recipe-ingredients">${(r.ingredients||[]).map(i=>`<span class="ri">${i.amount} ${i.item}</span>`).join('')}</div>
+    <div class="recipe-method">${r.method}${r.glassware?' · '+r.glassware:''}</div>
+  </div>`;
+}
+
+function renderCreatorBottles(){
+  const el=document.getElementById('creator-bottles');
+  const byCat={};
+  INV.forEach(b=>{(byCat[b.c]=byCat[b.c]||[]).push(b);});
+  el.innerHTML=Object.entries(byCat).map(([cat,items])=>`
+    <div class="section" style="margin-bottom:1rem">
+      <div class="sec-hd" style="margin-bottom:8px">${cat}</div>
+      <div class="bottles">${items.map(b=>`
+        <div class="btl${creatorSel.has(b.n)?' sel':''}" onclick="toggleCreatorSel('${b.n.replace(/'/g,"\\'")}')">
+          ${btlSVG(b,38)}
+          <div class="btl-lbl">${b.n}</div>
+        </div>`).join('')}
+      </div>
+    </div>`).join('');
+  updateCreatorSummary();
+}
+
+window.toggleCreatorSel=n=>{creatorSel.has(n)?creatorSel.delete(n):creatorSel.add(n);renderCreatorBottles();};
+
+function updateCreatorSummary(){
+  const s=document.getElementById('creator-sel-summary');
+  if(!creatorSel.size){s.textContent='nothing selected yet — pick bottles below or let AI choose';return;}
+  s.textContent=[...creatorSel].join(', ');
+}
+
+window.clearCreator=()=>{creatorSel.clear();document.getElementById('creator-notes').value='';document.getElementById('creator-output').innerHTML='';renderCreatorBottles();};
+
+window.buildCocktail=async()=>{
+  const notes=document.getElementById('creator-notes').value.trim();
+  const sel=[...creatorSel];
+  const out=document.getElementById('creator-output');
+  out.innerHTML=`<div class="card"><div class="ai-out loading">crafting your cocktail…</div></div>`;
+  const allBottles=INV.filter(b=>b.l==null||b.l>0.1).map(b=>b.n+(b.s?` (${b.s})`:''));
+  const selected=sel.length?`Focus on using these selected bottles: ${sel.join(', ')}.`:`Use any bottles that make sense from the full bar.`;
+  const prompt=`You are an expert mixologist. The user has this home bar: ${allBottles.join(', ')}.
+They also have: fresh citrus, pickle juice, green olives, vanilla syrup, yuzu concentrate.
+${selected}
+${notes?'Notes/constraints: '+notes:''}
+Create ONE original cocktail recipe. Be very specific with measurements. Use the unique bottles creatively. Give: name, a two-sentence description, full ingredient list with measurements, step-by-step method, glassware, and one optional garnish suggestion. Format as JSON: {name,description,ingredients:[{amount,item}],steps:[string],method,glassware,garnish}`;
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:prompt}]})});
+    const data=await res.json();
+    const raw=data.content.map(c=>c.text||'').join('');
+    const clean=raw.replace(/```json|```/g,'').trim();
+    const r=JSON.parse(clean);
+    out.innerHTML=`<div class="card">
+      <div class="recipe-name" style="font-size:17px;margin-bottom:6px">${r.name}</div>
+      <div class="recipe-desc" style="margin-bottom:12px">${r.description}</div>
+      <div class="sec-hd" style="margin-bottom:6px">ingredients</div>
+      <div class="recipe-ingredients" style="margin-bottom:12px">${(r.ingredients||[]).map(i=>`<span class="ri">${i.amount} ${i.item}</span>`).join('')}</div>
+      <div class="sec-hd" style="margin-bottom:6px">method</div>
+      <ol style="padding-left:1.25rem;font-size:13px;color:var(--color-text-secondary);line-height:1.8">${(r.steps||[]).map(s=>`<li>${s}</li>`).join('')}</ol>
+      ${r.garnish?`<div style="margin-top:10px;font-size:12px;color:var(--color-text-tertiary)">garnish: ${r.garnish}</div>`:''}
+      <div style="margin-top:6px;font-size:12px;color:var(--color-text-tertiary)">${r.method||''} · ${r.glassware||''}</div>
+    </div>`;
+  }catch(e){out.innerHTML=`<div class="card"><div class="ai-out">Something went wrong. Try again.</div></div>`;}
+};
+
+const SPIN_PHRASES=["picking your bottles…","shaking the dice…","consulting the spirits…","choosing chaos…","the bar decides…"];
+let spinInterval=null;
+
+window.spinRoulette=async()=>{
+  const btn=document.getElementById('spin-btn');
+  const anim=document.getElementById('wheel-anim');
+  const result=document.getElementById('roulette-result');
+  btn.disabled=true;
+  result.innerHTML='';
+  let i=0;
+  spinInterval=setInterval(()=>{anim.textContent=SPIN_PHRASES[i%SPIN_PHRASES.length];i++;},400);
+  const usable=INV.filter(b=>b.c!=='Bitters'&&b.c!=='Mixers'&&(b.l===null||b.l>0.1));
+  const picked=[];
+  const shuffled=[...usable].sort(()=>Math.random()-0.5);
+  const spirits=shuffled.filter(b=>['Whiskey','Gin','Rum','Vodka','Cognac','Asian Spirits'].includes(b.c));
+  const modifiers=shuffled.filter(b=>!['Whiskey','Gin','Rum','Vodka','Cognac','Asian Spirits'].includes(b.c));
+  if(spirits.length)picked.push(spirits[0]);
+  if(modifiers.length)picked.push(modifiers[0]);
+  if(modifiers.length>1)picked.push(modifiers[Math.floor(Math.random()*(modifiers.length-1))+1]);
+  const bitters=INV.filter(b=>b.c==='Bitters');
+  if(bitters.length&&Math.random()>0.5)picked.push(bitters[Math.floor(Math.random()*bitters.length)]);
+  const prompt=`You are an expert mixologist. The following bottles were randomly selected from the user's bar: ${picked.map(b=>b.n+(b.s?' ('+b.s+')':'')).join(', ')}.
+The user also has: fresh citrus, pickle juice, vanilla syrup, yuzu concentrate, green olives, and standard bitters.
+Invent a single original cocktail using these bottles as the star ingredients. Be playful, creative, unexpected. Give it a fun name.
+Format as JSON: {name,description,ingredients:[{amount,item}],steps:[string],method,glassware,garnish}`;
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:900,messages:[{role:"user",content:prompt}]})});
+    const data=await res.json();
+    const raw=data.content.map(c=>c.text||'').join('');
+    const clean=raw.replace(/```json|```/g,'').trim();
+    const r=JSON.parse(clean);
+    clearInterval(spinInterval);
+    anim.textContent=`rolled: ${picked.map(b=>b.n).join(' · ')}`;
+    result.innerHTML=`<div class="card" style="text-align:left">
+      <div class="recipe-name" style="font-size:17px;margin-bottom:6px">${r.name}</div>
+      <div class="recipe-desc" style="margin-bottom:12px">${r.description}</div>
+      <div class="sec-hd" style="margin-bottom:6px">ingredients</div>
+      <div class="recipe-ingredients" style="margin-bottom:12px">${(r.ingredients||[]).map(i=>`<span class="ri">${i.amount} ${i.item}</span>`).join('')}</div>
+      <div class="sec-hd" style="margin-bottom:6px">method</div>
+      <ol style="padding-left:1.25rem;font-size:13px;color:var(--color-text-secondary);line-height:1.8">${(r.steps||[]).map(s=>`<li>${s}</li>`).join('')}</ol>
+      ${r.garnish?`<div style="margin-top:10px;font-size:12px;color:var(--color-text-tertiary)">garnish: ${r.garnish}</div>`:''}
+      <div style="margin-top:6px;font-size:12px;color:var(--color-text-tertiary)">${r.method||''} · ${r.glassware||''}</div>
+    </div>`;
+  }catch(e){
+    clearInterval(spinInterval);
+    anim.textContent='';
+    result.innerHTML=`<div class="no-res">Something went wrong. Spin again.</div>`;
+  }
+  btn.disabled=false;
+};
+
+renderStats();
+renderInvFilters();
+renderInv();
+renderMoodGrid();
+</script>
